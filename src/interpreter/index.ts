@@ -352,7 +352,7 @@ export class Interpreter {
 			);
 
 		//Caché de una unidad de ejecución de programa
-		this.#quota = 2000; //TODO: *Considerar* aumentar a 3000
+		this.#quota = 3000;
 		this.#promises = new Map<`${number}:${number}`, PromiseValue>();
 		this.#promiseIds = [];
 		this.#continuationState = ContinuationStates.RUNNING;
@@ -380,8 +380,18 @@ export class Interpreter {
 			} catch (err) {
 				if (err instanceof HaltSignal) {
 					//Reintentar la tentativa de evaluación si se encuentra una espera de promesa.
-					err.promise.value = await err.promise.promised();
-					err.promise.state = 'fulfilled';
+					const { promise: promiseValue } = err;
+					await promiseValue
+						.promised()
+						.then((value) => {
+							promiseValue.state = 'fulfilled';
+							(promiseValue as PromiseValue<TangibleValue, 'fulfilled'>).value =
+								value;
+						})
+						.catch((err) => {
+							promiseValue.state = 'rejected';
+							(promiseValue as PromiseValue<TangibleValue, 'rejected'>).error = err;
+						});
 					this.#continuationState = ContinuationStates.RUNNING;
 				} else throw err;
 			}
@@ -1265,6 +1275,12 @@ export class Interpreter {
 		const promiseId = this.#promiseIds.at(-1);
 		const promiseKey = `${node.id}:${promiseId as number}` as const;
 		const existingPromisedValue = this.#promises.get(promiseKey);
+
+		if (existingPromisedValue?.state === 'rejected')
+			throw this.TuberInterpreterError(
+				`No se pudo obtener el resultado esperado de la expresión, debido a que esta falló con el error: ${existingPromisedValue.error}.`,
+				node,
+			);
 
 		if (existingPromisedValue?.state === 'fulfilled')
 			return existingPromisedValue.value ?? makeNada();

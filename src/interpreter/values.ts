@@ -89,13 +89,13 @@ export type AnyNativeFunction<TSelf extends RuntimeValue | null = RuntimeValue |
 
 export type NativeMethod<
 	TSelf extends RuntimeValue,
-	TArg extends RuntimeValue[] = RuntimeValue[],
+	TArg extends readonly RuntimeValue[] = RuntimeValue[],
 	TReturn extends RuntimeValue = RuntimeValue,
 > = NativeFunction<TSelf, TArg, TReturn>;
 
-interface NativeFunctionValueData {
+interface NativeFunctionValueData<TSelf extends RuntimeValue | null = RuntimeValue | null> {
 	self?: RuntimeValue | null;
-	call: AnyNativeFunction;
+	call: AnyNativeFunction<TSelf>;
 	with: (self?: RuntimeValue | null) => NativeFunctionValue;
 }
 
@@ -137,13 +137,41 @@ export type ComplexValue =
 
 export type TangibleValue = PrimitiveValue | ComplexValue;
 
-export interface PromiseValue<TResult extends RuntimeValue = RuntimeValue>
-	extends BaseValueData<'Promise'> {
-	state: 'pending' | 'fulfilled';
+export type PromiseState = 'pending' | 'fulfilled' | 'rejected';
+
+export interface BasePromiseValueData<
+	TState extends PromiseState,
+	TResult extends TangibleValue = TangibleValue,
+> {
+	state: TState;
 	promised: () => Promise<TResult>;
-	value?: TResult;
-	error?: Error;
 }
+
+export interface FulfilledPromiseValueData<TResult extends TangibleValue>
+	extends BasePromiseValueData<'fulfilled', TResult> {
+	value: TResult;
+}
+
+export interface RejectedPromiseValueData<TResult extends TangibleValue>
+	extends BasePromiseValueData<'rejected', TResult> {
+	error: Error;
+}
+
+interface PromiseValueDataMap<TResult extends TangibleValue> {
+	pending: BasePromiseValueData<'pending', TResult>;
+	fulfilled: FulfilledPromiseValueData<TResult>;
+	rejected: RejectedPromiseValueData<TResult>;
+}
+
+export type PromiseValueData<
+	TResult extends TangibleValue = TangibleValue,
+	TState extends PromiseState = PromiseState,
+> = PromiseValueDataMap<TResult>[TState];
+
+export type PromiseValue<
+	TResult extends TangibleValue = TangibleValue,
+	TState extends PromiseState = PromiseState,
+> = BaseValueData<'Promise'> & PromiseValueData<TResult, TState>;
 
 export type RuntimeValue = TangibleValue | PromiseValue;
 
@@ -160,12 +188,12 @@ interface RuntimeInternalValueMap {
 	Image: ImageValueData;
 	NativeFunction: AnyNativeFunction;
 	Function: (x?: unknown) => RuntimeValue;
-	Promise: () => Promise<RuntimeValue>;
+	Promise: () => Promise<TangibleValue>;
 }
 
 export type RuntimeInternalValue<TValue extends ValueKind> = RuntimeInternalValueMap[TValue];
 
-export function basicCompareTo(this: NumberValue | TextValue | BooleanValue, other: RuntimeValue) {
+export function basicCompareTo(this: Exclude<PrimitiveValue, NadaValue>, other: RuntimeValue) {
 	if (this.kind !== other.kind) return makeNumber(-1);
 
 	if (this.value === other.value) return makeNumber(0);
@@ -358,7 +386,7 @@ export function makeImage(
 	};
 }
 
-export function makePromise<TResult extends RuntimeValue>(
+export function makePromise<TResult extends TangibleValue>(
 	promised: () => Promise<TResult>,
 ): PromiseValue<TResult> {
 	const kind = ValueKinds.PROMISE;

@@ -2,16 +2,16 @@ import type { Expression } from '../ast/expressions';
 import { type TokenKind, TokenKinds } from '../lexer/tokens';
 import type { Interpreter } from '.';
 import {
-	ValueKinds,
 	coerceValue,
+	makeBoolean,
 	makeNumber,
 	makeText,
-	makeBoolean,
-	toggleBoolean,
-	type RuntimeValue,
 	type NumberValue,
+	type RuntimeValue,
 	type TextValue,
+	toggleBoolean,
 	type ValueKind,
+	ValueKinds,
 } from './values';
 
 export type UnaryExpressionFunction = (
