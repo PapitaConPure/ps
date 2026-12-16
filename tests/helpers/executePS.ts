@@ -4,6 +4,7 @@ import {
 	declareNatives,
 	Interpreter,
 	Lexer,
+	makeNada,
 	Parser,
 	Scope,
 	stringifyPSAST,
@@ -22,12 +23,12 @@ interface ExecutePSOptions {
 	savedData?: Record<string, RuntimeValue>;
 }
 
-interface ExecutePSResult extends Partial<EvaluationResult> {
+interface ExecutePSResult extends EvaluationResult {
 	lexer: Lexer;
 	parser: Parser;
 	interpreter: Interpreter;
-	tokens?: Token[];
-	tree?: ProgramStatement;
+	tokens: Token[];
+	tree: ProgramStatement;
 	scope?: Scope;
 	provider?: TestEnvironmentProvider;
 }
@@ -61,7 +62,19 @@ export async function executePS(
 		console.log(stringifyPSAST(tree, 3));
 	}
 
-	if (skipInterpreter) return { lexer, parser, interpreter, tokens, tree };
+	if (skipInterpreter)
+		return {
+			lexer,
+			parser,
+			interpreter,
+			tokens,
+			tree,
+			returned: makeNada(),
+			inputStack: [],
+			sendStack: [],
+			saveTable: new Map(),
+			errorStack: [],
+		};
 
 	const scope = new Scope(interpreter);
 	const provider = new TestEnvironmentProvider();
