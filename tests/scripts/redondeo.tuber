@@ -1,0 +1,11 @@
+ENVIAR 42->redondear() //42
+ENVIAR (-42)->redondear() //-42
+
+ENVIAR 32.3->redondear() //32
+ENVIAR 32.7->redondear() //33
+
+ENVIAR (-32.3)->redondear() //-32
+ENVIAR (-32.7)->redondear() //-33
+
+ENVIAR 44.5->redondear() //45, alejándose de cero
+ENVIAR (-44.5)->redondear() //-45, alejándose de cero
