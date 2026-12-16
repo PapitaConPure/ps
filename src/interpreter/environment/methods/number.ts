@@ -23,10 +23,6 @@ const numAbsoluto: NumberMethod<[], NumberValue> = (self, []) => {
 	return makeNumber(Math.abs(self.value));
 };
 
-const numAEntero: NumberMethod<[], NumberValue> = (self, []) => {
-	return makeNumber(Math.trunc(self.value));
-};
-
 const numAFijo: NumberMethod<[NumberValue], TextValue> = (self, [precisión], scope) => {
 	const precisiónResult = expectParam('precisión', precisión, ValueKinds.NUMBER, scope);
 
@@ -97,18 +93,30 @@ const numSuelo: NumberMethod<[], NumberValue> = (self, []) => {
 	return makeNumber(Math.floor(self.value));
 };
 
+const numTruncar: NumberMethod<[], NumberValue> = (self, []) => {
+	return makeNumber(Math.trunc(self.value));
+};
+
 const numTecho: NumberMethod<[], NumberValue> = (self, []) => {
 	return makeNumber(Math.ceil(self.value));
 };
 
 const numRedondear: NumberMethod<[], NumberValue> = (self, []) => {
-	return makeNumber(Math.round(self.value));
+	const sign = Math.sign(self.value);
+	const absolute = Math.abs(self.value);
+	const flooredAbsolute = Math.floor(absolute);
+	const fraction = absolute - flooredAbsolute;
+
+	if(fraction >= 0.5)
+		return makeNumber((flooredAbsolute + 1) * sign);
+
+	return makeNumber(flooredAbsolute * sign);
 };
 
 export const numberMethods: MapOfMethodCompilers<NumberValue> = new Map();
 numberMethods
 	.set('absoluto', (it) => ensureMethod(it).appliesTo(numAbsoluto))
-	.set('aEntero', (it) => ensureMethod(it).appliesTo(numAEntero))
+	.set('aEntero', (it) => ensureMethod(it).appliesTo(numTruncar))
 	.set('aFijo', (it) => ensureMethod(it).arg('Number').appliesTo(numAFijo))
 	.set('aFormateado', (it) =>
 		ensureMethod(it).arg('Boolean').arg('Number').appliesTo(numFormatear),
@@ -117,12 +125,12 @@ numberMethods
 	.set('aPrecisión', (it) => ensureMethod(it).arg('Number').appliesTo(numAPrecisión))
 	.set('aRedondeado', (it) => ensureMethod(it).appliesTo(numRedondear))
 	.set('aTexto', (it) => ensureMethod(it).opt('Number').appliesTo(numATexto))
-	.set('aTruncado', (it) => ensureMethod(it).appliesTo(numAEntero))
-	.set('entero', (it) => ensureMethod(it).appliesTo(numAEntero))
+	.set('aTruncado', (it) => ensureMethod(it).appliesTo(numTruncar))
+	.set('entero', (it) => ensureMethod(it).appliesTo(numTruncar))
 	.set('formatear', (it) => ensureMethod(it).arg('Boolean').arg('Number').appliesTo(numFormatear))
 	.set('limitar', (it) => ensureMethod(it).arg('Boolean').arg('Number').appliesTo(numLimitar))
 	.set('redondear', (it) => ensureMethod(it).appliesTo(numRedondear))
 	.set('signo', (it) => ensureMethod(it).appliesTo(numSigno))
 	.set('suelo', (it) => ensureMethod(it).appliesTo(numSuelo))
 	.set('techo', (it) => ensureMethod(it).appliesTo(numTecho))
-	.set('truncar', (it) => ensureMethod(it).appliesTo(numAEntero));
+	.set('truncar', (it) => ensureMethod(it).appliesTo(numTruncar));
