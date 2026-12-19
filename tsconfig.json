@@ -1,0 +1,19 @@
+{
+    "compilerOptions": {
+        "target": "es2025",
+        "module": "es2022",
+        "moduleResolution": "bundler",
+        "checkJs": true,
+        "removeComments": false,
+        "resolveJsonModule": true,
+        "noEmit": true,
+        "types": [
+            "bun"
+        ],
+        "strict": true
+    },
+    "exclude": [
+        "node_modules",
+        "dist"
+    ],
+}
