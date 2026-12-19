@@ -62,7 +62,9 @@ function stringifyPlainPSAST(value: any): string {
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-function stringifySimplePSAST(obj: any): string {
+function stringifySimplePSAST(obj: any, indentSize = 2, indent = indentSize, maxDepth = 5): string {
+	if (maxDepth <= 0) return chalk.gray('(...)');
+
 	const isArray = Array.isArray(obj);
 	const delims = isArray ? '[]' : '{}';
 	let name = '';
@@ -97,7 +99,7 @@ function stringifySimplePSAST(obj: any): string {
 
 		if (Object.hasOwn(obj, key)) {
 			const value = obj[key];
-			result += `${prefixer(key)}${stringifyPSAST(value)}`;
+			result += `${prefixer(key)}${stringifyPSAST(value, indentSize, indent, maxDepth - 1)}`;
 		}
 	}
 
@@ -106,8 +108,15 @@ function stringifySimplePSAST(obj: any): string {
 	return result;
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-function stringifyPSASTMap(map: Map<any, any>, indentSize = 2, indent = indentSize): string {
+function stringifyPSASTMap(
+	// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
+	map: Map<any, any>,
+	indentSize = 2,
+	indent = indentSize,
+	maxDepth = 5,
+): string {
+	if (maxDepth <= 0) return chalk.gray('(...)');
+
 	let spaces = ' '.repeat(indent);
 
 	let result = exChalk.orange(`Map (${exChalk.ice(map.size)})`);
@@ -117,8 +126,13 @@ function stringifyPSASTMap(map: Map<any, any>, indentSize = 2, indent = indentSi
 	result += ` ${chalk.gray('{')}\n`;
 
 	for (const [key, value] of map.entries()) {
-		const stringifiedKey = stringifyPSAST(key, indentSize, indent + indentSize);
-		const stringifiedValue = stringifyPSAST(value, indentSize, indent + indentSize);
+		const stringifiedKey = stringifyPSAST(key, indentSize, indent + indentSize, maxDepth - 1);
+		const stringifiedValue = stringifyPSAST(
+			value,
+			indentSize,
+			indent + indentSize,
+			maxDepth - 1,
+		);
 		result += `${spaces}${chalk.gray(`(${stringifiedKey})`)} ${exChalk.ice('→')} ${stringifiedValue}\n`;
 	}
 
@@ -128,13 +142,20 @@ function stringifyPSASTMap(map: Map<any, any>, indentSize = 2, indent = indentSi
 	return result;
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-export function stringifyPSAST(obj: object | any[], indentSize = 2, indent = indentSize): string {
+export function stringifyPSAST(
+	// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
+	obj: object | any[],
+	indentSize = 2,
+	indent = indentSize,
+	maxDepth = 5,
+): string {
+	if (maxDepth <= 0) return chalk.gray('(...)');
+
 	if (typeof obj !== 'object') return stringifyPlainPSAST(obj);
 
 	if (obj == null) return chalk.red('null');
 
-	if (obj instanceof Map) return stringifyPSASTMap(obj, indentSize, indent);
+	if (obj instanceof Map) return stringifyPSASTMap(obj, indentSize, indent, maxDepth);
 
 	if (obj instanceof EmbedData) return stringifyPSAST(obj.data, indentSize, indent);
 
@@ -209,7 +230,7 @@ export function stringifyPSAST(obj: object | any[], indentSize = 2, indent = ind
 			if (!(key in obj)) continue;
 			// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
 			const value = (obj as any)[key];
-			result += `${prefixer(key)}${stringifyPSAST(value, indentSize, indent + indentSize)}\n`;
+			result += `${prefixer(key)}${stringifyPSAST(value, indentSize, indent + indentSize, maxDepth - 1)}\n`;
 		}
 	}
 
