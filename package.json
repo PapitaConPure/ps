@@ -12,7 +12,7 @@
     "sizeof": "^1.0.0"
   },
   "peerDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   },
   "description": "PuréScript (no confundir con PureScript) es un lenguaje de scripting de comandos personalizados de servidor para Bot de Puré",
   "private": true,
