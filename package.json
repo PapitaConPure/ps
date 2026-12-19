@@ -7,7 +7,6 @@
     "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "@types/sizeof": "^1.0.3",
-    "chalk": "^5.6.2",
     "globals": "^17.15.0",
     "sizeof": "^1.0.0"
   },
@@ -29,6 +28,7 @@
   "type": "module",
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",
-    "axios": "^1.22.0"
+    "axios": "^1.22.0",
+    "picocolors": "^1.1.1"
   }
 }

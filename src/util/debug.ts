@@ -1,15 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import chalk from 'chalk';
+import pc from 'picocolors';
 import { EmbedData } from '../embedData';
+import { makeRGBMapper } from './terminal';
 import { shortenText } from './utils';
 
+type TextMap = (unknown: string) => string;
 const exChalk = {
-	orange: chalk.rgb(237, 171, 130),
-	ice: chalk.rgb(27, 247, 236),
-	mint: chalk.rgb(13, 222, 191),
-	peach: chalk.rgb(237, 130, 157),
-} as const;
+	orange: makeRGBMapper(237, 171, 130),
+	ice: makeRGBMapper(27, 247, 236),
+	mint: makeRGBMapper(13, 222, 191),
+	peach: makeRGBMapper(237, 130, 157),
+} as const satisfies Record<string, TextMap>;
 
 // biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
 function isInstance(obj: any): boolean {
@@ -25,19 +27,19 @@ function stringifyPlainPSAST(value: any): string {
 
 	switch (typeof value) {
 		case 'number':
-			valueStr = chalk.yellowBright(value);
+			valueStr = pc.yellowBright(value);
 			break;
 		case 'string':
-			valueStr = chalk.greenBright(`'${value}'`);
+			valueStr = pc.greenBright(`'${value}'`);
 			break;
 		case 'boolean':
 			valueStr = exChalk.orange(`${value}`);
 			break;
 		case 'bigint':
-			valueStr = chalk.yellowBright(`${value}n`);
+			valueStr = pc.yellowBright(`${value}n`);
 			break;
 		case 'symbol':
-			valueStr = chalk.italic.greenBright(value.toString());
+			valueStr = pc.italic(pc.greenBright(value.toString()));
 			break;
 		case 'function': {
 			const fnString = value
@@ -46,12 +48,12 @@ function stringifyPlainPSAST(value: any): string {
 				.replace(/(\r?\n)+/g, '')
 				.replace(/[\t ]+/g, ' ');
 			valueStr = exChalk.peach(
-				`fn ${value.name != null ? exChalk.ice(value.name) : exChalk.mint.italic('<anon>')}${chalk.gray(shortenText(fnString, 48))}`,
+				`fn ${value.name != null ? exChalk.ice(value.name) : exChalk.mint(pc.italic('<anon>'))}${pc.gray(shortenText(fnString, 48))}`,
 			);
 			break;
 		}
 		case 'undefined':
-			valueStr = chalk.bold.gray('undefined');
+			valueStr = pc.bold(pc.gray('undefined'));
 			break;
 		default:
 			valueStr = `${value}`;
@@ -63,7 +65,7 @@ function stringifyPlainPSAST(value: any): string {
 
 // biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
 function stringifySimplePSAST(obj: any, indentSize = 2, indent = indentSize, maxDepth = 5): string {
-	if (maxDepth <= 0) return chalk.gray('(...)');
+	if (maxDepth <= 0) return pc.gray('(...)');
 
 	const isArray = Array.isArray(obj);
 	const delims = isArray ? '[]' : '{}';
@@ -81,13 +83,13 @@ function stringifySimplePSAST(obj: any, indentSize = 2, indent = indentSize, max
 		if (Object.hasOwn(obj, 'kind')) {
 			const { kind, ...rest } = obj;
 			obj = rest;
-			name = chalk.cyan(`${kind} `);
+			name = pc.cyan(`${kind} `);
 		}
 
-		if (Object.keys(obj).length === 0) return name ?? chalk.gray(delims);
+		if (Object.keys(obj).length === 0) return name ?? pc.gray(delims);
 	}
 
-	let result = `${name}${chalk.gray(delims[0])} `;
+	let result = `${name}${pc.gray(delims[0])} `;
 
 	const prefixer = isArray ? () => '' : (key: string) => `${key}: `;
 
@@ -95,7 +97,7 @@ function stringifySimplePSAST(obj: any, indentSize = 2, indent = indentSize, max
 
 	for (const key in obj) {
 		if (first) first = false;
-		else result += chalk.gray(', ');
+		else result += pc.gray(', ');
 
 		if (Object.hasOwn(obj, key)) {
 			const value = obj[key];
@@ -103,7 +105,7 @@ function stringifySimplePSAST(obj: any, indentSize = 2, indent = indentSize, max
 		}
 	}
 
-	result += ` ${chalk.gray(delims[1])}`;
+	result += ` ${pc.gray(delims[1])}`;
 
 	return result;
 }
@@ -115,7 +117,7 @@ function stringifyPSASTMap(
 	indent = indentSize,
 	maxDepth = 5,
 ): string {
-	if (maxDepth <= 0) return chalk.gray('(...)');
+	if (maxDepth <= 0) return pc.gray('(...)');
 
 	let spaces = ' '.repeat(indent);
 
@@ -123,7 +125,7 @@ function stringifyPSASTMap(
 
 	if (map.size === 0) return result;
 
-	result += ` ${chalk.gray('{')}\n`;
+	result += ` ${pc.gray('{')}\n`;
 
 	for (const [key, value] of map.entries()) {
 		const stringifiedKey = stringifyPSAST(key, indentSize, indent + indentSize, maxDepth - 1);
@@ -133,11 +135,11 @@ function stringifyPSASTMap(
 			indent + indentSize,
 			maxDepth - 1,
 		);
-		result += `${spaces}${chalk.gray(`(${stringifiedKey})`)} ${exChalk.ice('→')} ${stringifiedValue}\n`;
+		result += `${spaces}${pc.gray(`(${stringifiedKey})`)} ${exChalk.ice('→')} ${stringifiedValue}\n`;
 	}
 
 	spaces = ' '.repeat(indent - indentSize);
-	result += `${spaces}${chalk.gray('}')}`;
+	result += `${spaces}${pc.gray('}')}`;
 
 	return result;
 }
@@ -149,11 +151,11 @@ export function stringifyPSAST(
 	indent = indentSize,
 	maxDepth = 5,
 ): string {
-	if (maxDepth <= 0) return chalk.gray('(...)');
+	if (maxDepth <= 0) return pc.gray('(...)');
 
 	if (typeof obj !== 'object') return stringifyPlainPSAST(obj);
 
-	if (obj == null) return chalk.red('null');
+	if (obj == null) return pc.red('null');
 
 	if (obj instanceof Map) return stringifyPSASTMap(obj, indentSize, indent, maxDepth);
 
@@ -185,7 +187,7 @@ export function stringifyPSAST(
 			if (Object.hasOwn(obj, 'line')) hasPositionalData = true;
 		}
 		// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-	} else if ((obj as any[]).length === 0) return chalk.gray(delims);
+	} else if ((obj as any[]).length === 0) return pc.gray(delims);
 
 	const values = Object.values(obj);
 	if (
@@ -209,19 +211,19 @@ export function stringifyPSAST(
 				// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
 			} = obj as { kind: any; line: any; column: any; start: any; end: any; id: any };
 			obj = rest;
-			name = `${chalk.cyan(kind)} ${exChalk.peach(`(${exChalk.mint(line)}, ${exChalk.mint(`${start}~${end}`)})`)} ${chalk.gray(`#${id}`)} `;
+			name = `${pc.cyan(kind)} ${exChalk.peach(`(${exChalk.mint(line)}, ${exChalk.mint(`${start}~${end}`)})`)} ${pc.gray(`#${id}`)} `;
 		} else {
 			// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
 			const { kind, ...rest } = obj as { kind: any };
 			obj = rest;
-			name = chalk.cyan(`${kind} `);
+			name = pc.cyan(`${kind} `);
 		}
 	}
 
-	if (values.length === 0) return name ?? chalk.gray(delims);
+	if (values.length === 0) return name ?? pc.gray(delims);
 
 	let spaces = ' '.repeat(indent);
-	let result = `${name}${chalk.gray(delims[0])}\n`;
+	let result = `${name}${pc.gray(delims[0])}\n`;
 
 	const prefixer = isArray ? () => `${spaces}` : (key: string) => `${spaces}${key}: `;
 
@@ -235,7 +237,7 @@ export function stringifyPSAST(
 	}
 
 	spaces = ' '.repeat(indent - indentSize);
-	result += `${spaces}${chalk.gray(delims[1])}`;
+	result += `${spaces}${pc.gray(delims[1])}`;
 
 	return result;
 }

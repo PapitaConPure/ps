@@ -1,4 +1,4 @@
-import chalk from 'chalk';
+import pc from 'picocolors';
 import {
 	declareContext,
 	declareNatives,
@@ -58,7 +58,7 @@ export async function executePS(
 
 	const tree = parser.parse(tokens);
 	if (log) {
-		console.log(chalk.bold('\nÁrbol:'));
+		console.log(pc.bold('\nÁrbol:'));
 		console.log(stringifyPSAST(tree, 3));
 	}
 
@@ -91,7 +91,7 @@ export async function executePS(
 		isTestDrive,
 	);
 	if (log) {
-		console.log(chalk.bold('\nResultado:'));
+		console.log(pc.bold('\nResultado:'));
 		console.log(stringifyPSAST(result));
 		console.log('-'.repeat(119));
 	}
