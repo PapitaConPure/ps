@@ -22,7 +22,7 @@ import {
 	ValueKinds,
 } from '../src/interpreter/values';
 import { TokenKinds } from '../src/lexer/tokens';
-import { executePS } from './helpers/executePS';
+import { type ExecutePSOptions, executePS } from './helpers/executePS';
 import {
 	expectBoolean,
 	expectList,
@@ -39,8 +39,12 @@ for (const filename of readdirSync(relPath).sort()) {
 	testFiles[filename] = code;
 }
 
+function executePSFrom(fileName: string, options?: ExecutePSOptions) {
+	return executePS(testFiles[fileName], options);
+}
+
 test.concurrent('Piloto', async () => {
-	const result = await executePS(testFiles['piloto.tuber']);
+	const result = await executePSFrom('piloto.tuber');
 	const { inputStack, saveTable } = result;
 
 	expect(inputStack.length).toBe(1);
@@ -55,7 +59,7 @@ test.concurrent('Piloto', async () => {
 });
 
 test.concurrent('Envío simple', async () => {
-	const result = await executePS(testFiles['envio simple.tuber']);
+	const result = await executePSFrom('envio simple.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(1);
@@ -63,7 +67,7 @@ test.concurrent('Envío simple', async () => {
 });
 
 test.concurrent('Randomrain', async () => {
-	const result = await executePS(testFiles['randomrain.tuber']);
+	const result = await executePSFrom('randomrain.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(1);
@@ -77,7 +81,7 @@ test.concurrent('Randomrain', async () => {
 });
 
 test.concurrent('Expresiones matemáticas', async () => {
-	const result = await executePS(testFiles['expresiones matemáticas.tuber']);
+	const result = await executePSFrom('expresiones matemáticas.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(1);
@@ -85,7 +89,7 @@ test.concurrent('Expresiones matemáticas', async () => {
 });
 
 test.concurrent('Variables y Expresiones', async () => {
-	const result = await executePS(testFiles['variables y expresiones.tuber']);
+	const result = await executePSFrom('variables y expresiones.tuber');
 	const { interpreter, sendStack } = result;
 
 	expect(sendStack.length).toBe(1);
@@ -101,14 +105,14 @@ test.concurrent('Variables y Expresiones', async () => {
 });
 
 test.concurrent('Asignaciones de Lista', async () => {
-	const result = await executePS(testFiles['asignaciones de lista.tuber']);
+	const result = await executePSFrom('asignaciones de lista.tuber');
 	const { sendStack } = result;
 
 	expectList(sendStack[0], { exactly: [makeNumber(911)] });
 });
 
 test.concurrent('Asignaciones de Registro', async () => {
-	const result = await executePS(testFiles['asignaciones de registro.tuber']);
+	const result = await executePSFrom('asignaciones de registro.tuber');
 	const { sendStack } = result;
 
 	expectRegistry(sendStack[0], {
@@ -127,7 +131,7 @@ test.concurrent('Asignaciones de Registro', async () => {
 });
 
 test.concurrent('Expresiones de flecha', async () => {
-	const result = await executePS(testFiles['expresiones de flecha.tuber']);
+	const result = await executePSFrom('expresiones de flecha.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(20);
@@ -179,7 +183,7 @@ test.concurrent('Expresiones de flecha', async () => {
 });
 
 test.concurrent('Varias Entradas de Usuario I', async () => {
-	const result = await executePS(testFiles['varias entradas de usuario.tuber']);
+	const result = await executePSFrom('varias entradas de usuario.tuber');
 	const { inputStack, sendStack, returned } = result;
 
 	expect(inputStack.length).toBe(4);
@@ -195,7 +199,7 @@ test.concurrent('Varias Entradas de Usuario I', async () => {
 });
 
 test.concurrent('Varias Entradas de Usuario II', async () => {
-	const result = await executePS(testFiles['varias entradas de usuario.tuber'], {
+	const result = await executePSFrom('varias entradas de usuario.tuber', {
 		args: ['nwn', 'verdadero', '42', 'tiraba esa', '1', '2', '3', '4'],
 	});
 	const { inputStack, sendStack, returned } = result;
@@ -213,7 +217,7 @@ test.concurrent('Varias Entradas de Usuario II', async () => {
 });
 
 test.concurrent('Sentencias de retorno rápido', async () => {
-	const result = await executePS(testFiles['retorno temprano.tuber']);
+	const result = await executePSFrom('retorno temprano.tuber');
 	const { sendStack, returned } = result;
 
 	expect(sendStack.length).toBe(1);
@@ -222,14 +226,14 @@ test.concurrent('Sentencias de retorno rápido', async () => {
 });
 
 test.concurrent('Estructuras de control', async () => {
-	const result = await executePS(testFiles['estructuras de control.tuber']);
+	const result = await executePSFrom('estructuras de control.tuber');
 	const { returned } = result;
 
 	expect(returned).toMatchObject(makeText('🥺'));
 });
 
 test.concurrent('Estructuras iterativas', async () => {
-	const result = await executePS(testFiles['estructuras iterativas.tuber']);
+	const result = await executePSFrom('estructuras iterativas.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack).toHaveLength(17);
@@ -260,7 +264,7 @@ test.concurrent('Estructuras iterativas', async () => {
 });
 
 test.concurrent('Guía - Ejemplo de Bloques I', async () => {
-	const result = await executePS(testFiles['ejemplo bloques 1.tuber']);
+	const result = await executePSFrom('ejemplo bloques 1.tuber');
 	const { sendStack } = result;
 
 	expectText(sendStack[0], { exactly: '¡¡¡WOW!!!' });
@@ -268,7 +272,7 @@ test.concurrent('Guía - Ejemplo de Bloques I', async () => {
 });
 
 test.concurrent('Guía - Ejemplo de Bloques II', async () => {
-	const result = await executePS(testFiles['ejemplo bloques 2.tuber']);
+	const result = await executePSFrom('ejemplo bloques 2.tuber');
 	const { sendStack } = result;
 
 	expectText(sendStack[0], { exactly: 'Me gusta mucho el café colombiano' });
@@ -278,7 +282,7 @@ test.concurrent('Guía - Ejemplo de Bloques II', async () => {
 });
 
 test.concurrent('Guía - Ocultación de variables por Ámbito', async () => {
-	const result = await executePS(testFiles['ocultación por ámbito.tuber']);
+	const result = await executePSFrom('ocultación por ámbito.tuber');
 	const { sendStack } = result;
 
 	expectNumber(sendStack[0], { exactly: 23 });
@@ -286,7 +290,7 @@ test.concurrent('Guía - Ocultación de variables por Ámbito', async () => {
 });
 
 test.concurrent('Guía - Evaluaciones Lógicas', async () => {
-	const result = await executePS(testFiles['evaluaciones lógicas.tuber']);
+	const result = await executePSFrom('evaluaciones lógicas.tuber');
 	const { sendStack } = result;
 
 	expectBoolean(sendStack[0], { exactly: true });
@@ -301,7 +305,7 @@ test.concurrent('Guía - Evaluaciones Lógicas', async () => {
 });
 
 test.concurrent('Guía - Evaluación de cortocircuito', async () => {
-	const result = await executePS(testFiles['cortocircuito.tuber']);
+	const result = await executePSFrom('cortocircuito.tuber');
 	const { sendStack } = result;
 
 	expectBoolean(sendStack[0], { exactly: true });
@@ -317,7 +321,7 @@ test.concurrent('Guía - Evaluación de cortocircuito', async () => {
 });
 
 test.concurrent('Repetir', async () => {
-	const result = await executePS(testFiles['repetir.tuber']);
+	const result = await executePSFrom('repetir.tuber');
 	const { sendStack, returned } = result;
 
 	expect(sendStack).toMatchObject([
@@ -337,7 +341,7 @@ test.concurrent('Repetir', async () => {
 });
 
 test.concurrent('EJECUTAR + expresiones de flecha y llamado', async () => {
-	const result = await executePS(testFiles['ejecutar funciones y métodos.tuber'], {
+	const result = await executePSFrom('ejecutar funciones y métodos.tuber', {
 		skipInterpreter: true,
 	});
 	const { tokens, tree } = result;
@@ -361,7 +365,7 @@ test.concurrent('EJECUTAR + expresiones de flecha y llamado', async () => {
 });
 
 test.concurrent('Expresión de función', async () => {
-	const result = await executePS(testFiles['expresión de función.tuber']);
+	const result = await executePSFrom('expresión de función.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack).toHaveLength(3);
@@ -372,7 +376,7 @@ test.concurrent('Expresión de función', async () => {
 });
 
 test.concurrent('Casteos Primitivos de expresiones', async () => {
-	const result = await executePS(testFiles['casteos primitivos.tuber']);
+	const result = await executePSFrom('casteos primitivos.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0]).toMatchObject(makeNumber(1));
@@ -386,7 +390,7 @@ test.concurrent('Casteos Primitivos de expresiones', async () => {
 test.concurrent('Funciones nativas', async () => {
 	Array.from({ length: 1 }, async () => {
 		//Aumentar length si se quiere testear a profundidad
-		const result = await executePS(testFiles['funciones nativas.tuber']);
+		const result = await executePSFrom('funciones nativas.tuber');
 		const { sendStack } = result;
 
 		expectNumber(sendStack[0], { integer: true, min: 1, max: 7 });
@@ -399,7 +403,7 @@ test.concurrent('Funciones nativas', async () => {
 });
 
 test.concurrent('Métodos nativos', async () => {
-	const result = await executePS(testFiles['métodos nativos.tuber']);
+	const result = await executePSFrom('métodos nativos.tuber');
 	const { sendStack } = result;
 
 	expectNumber(sendStack[0], { exactly: 44 });
@@ -411,7 +415,7 @@ test.concurrent('Métodos nativos', async () => {
 });
 
 test.concurrent('Asignar variable externa en función', async () => {
-	const result = await executePS(testFiles['asignar variable externa dentro de función.tuber']);
+	const result = await executePSFrom('asignar variable externa dentro de función.tuber');
 	const { sendStack } = result;
 
 	expectNumber(sendStack[0], { exactly: 42 });
@@ -421,14 +425,14 @@ test.concurrent('Asignar variable externa en función', async () => {
 });
 
 test.concurrent('Parámetros opcionales de función', async () => {
-	const result = await executePS(testFiles['parámetro opcional de función.tuber']);
+	const result = await executePSFrom('parámetro opcional de función.tuber');
 	const { sendStack } = result;
 
 	expectNumber(sendStack[0], { exactly: 20 });
 });
 
 test.concurrent('Expresiones Lambda', async () => {
-	const result = await executePS(testFiles['expresiones lambda.tuber']);
+	const result = await executePSFrom('expresiones lambda.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0]).toMatchObject(makeText('2, 4, 6, 8, 10, 12, 14, 16, 18, 20, '));
@@ -440,7 +444,7 @@ test.concurrent('Expresiones Lambda', async () => {
 });
 
 test.concurrent('Creación, modificación y envío de Marco', async () => {
-	const result = await executePS(testFiles['marco.tuber']);
+	const result = await executePSFrom('marco.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0].kind).toBe(ValueKinds.EMBED);
@@ -451,7 +455,7 @@ test.concurrent('Creación, modificación y envío de Marco', async () => {
 });
 
 test.concurrent('Funciones impuras', async () => {
-	const result = await executePS(testFiles['funciones impuras.tuber']);
+	const result = await executePSFrom('funciones impuras.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0]).toMatchObject(makeList([makeText('Burundanga'), makeText('wasd')]));
@@ -473,7 +477,7 @@ test.concurrent('Funciones impuras', async () => {
 });
 
 test.concurrent('Ámbito de Función', async () => {
-	const result = await executePS(testFiles['ámbito de función.tuber']);
+	const result = await executePSFrom('ámbito de función.tuber');
 	const { sendStack } = result;
 
 	expectNumber(sendStack[0], { exactly: 555 });
@@ -484,7 +488,7 @@ test.concurrent('Ámbito de Función', async () => {
 });
 
 test.concurrent('Funciones anidadas', async () => {
-	const result = await executePS(testFiles['funciones anidadas.tuber']);
+	const result = await executePSFrom('funciones anidadas.tuber');
 	const { sendStack } = result;
 
 	expectText(sendStack[0], { exactly: 'ñOM ÑOM ÑOM ÑOM ÑOM ÑOM ÑOM ÑOM ÑOM ÑO' });
@@ -492,14 +496,14 @@ test.concurrent('Funciones anidadas', async () => {
 });
 
 test.concurrent('Múltiples funciones anidadas', async () => {
-	const result = await executePS(testFiles['múltiples funciones anidadas.tuber']);
+	const result = await executePSFrom('múltiples funciones anidadas.tuber');
 	const { sendStack } = result;
 
 	expectNumber(sendStack[0], { exactly: 6 });
 });
 
 test.concurrent('Retorno de Funciones y closures de Función', async () => {
-	const result = await executePS(testFiles['closures.tuber']);
+	const result = await executePSFrom('closures.tuber');
 	const { sendStack, returned } = result;
 
 	expect(sendStack).toBeArrayOfSize(0);
@@ -507,14 +511,14 @@ test.concurrent('Retorno de Funciones y closures de Función', async () => {
 });
 
 test.concurrent('Recursividad', async () => {
-	const result = await executePS(testFiles['recursividad.tuber']);
+	const result = await executePSFrom('recursividad.tuber');
 	const { returned } = result;
 
 	expect(returned).toMatchObject(makeNumber(720));
 });
 
 test.concurrent('Guardar y Cargar (Primera Ejecución)', async () => {
-	const result = await executePS(testFiles['guardar y cargar.tuber']);
+	const result = await executePSFrom('guardar y cargar.tuber');
 	const { sendStack, saveTable } = result;
 
 	expect(sendStack[0]).toMatchObject(makeNumber(0));
@@ -523,7 +527,7 @@ test.concurrent('Guardar y Cargar (Primera Ejecución)', async () => {
 });
 
 test.concurrent('Guardar y Cargar (Ejecución Ordinaria)', async () => {
-	const result = await executePS(testFiles['guardar y cargar.tuber'], {
+	const result = await executePSFrom('guardar y cargar.tuber', {
 		savedData: {
 			valor: makeNumber(3),
 		},
@@ -536,7 +540,7 @@ test.concurrent('Guardar y Cargar (Ejecución Ordinaria)', async () => {
 });
 
 test.concurrent('Daño de Risko', async () => {
-	const result = await executePS(testFiles['daño de risko.tuber']);
+	const result = await executePSFrom('daño de risko.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0].kind).toBe(ValueKinds.EMBED);
@@ -565,7 +569,7 @@ test.concurrent('Daño de Risko', async () => {
 });
 
 test.concurrent('Guardar y Cargar Listas (Primera Ejecución)', async () => {
-	const result = await executePS(testFiles['guardar y cargar listas.tuber']);
+	const result = await executePSFrom('guardar y cargar listas.tuber');
 	const { sendStack, saveTable } = result;
 
 	const savedList = makeList([makeNumber(0)]);
@@ -578,7 +582,7 @@ test.concurrent('Guardar y Cargar Listas (Primera Ejecución)', async () => {
 test.concurrent('Guardar y Cargar Listas (Ejecución Ordinaria)', async () => {
 	const savedList = makeList([makeNumber(0), makeNumber(1), makeNumber(2), makeNumber(3)]);
 
-	const result = await executePS(testFiles['guardar y cargar listas.tuber'], {
+	const result = await executePSFrom('guardar y cargar listas.tuber', {
 		savedData: {
 			valores: makeList([...savedList.elements]),
 		},
@@ -593,11 +597,11 @@ test.concurrent('Guardar y Cargar Listas (Ejecución Ordinaria)', async () => {
 });
 
 test.concurrent('Error con Entradas Extensivas', async () => {
-	expect(executePS(testFiles['entrada extensiva invalida.tuber'])).rejects.toThrow();
+	expect(executePSFrom('entrada extensiva invalida.tuber')).rejects.toThrow();
 });
 
 test.concurrent('Juego de Bomba', async () => {
-	const result = await executePS(testFiles['juego de bomba.tuber']);
+	const result = await executePSFrom('juego de bomba.tuber');
 	const { sendStack, saveTable } = result;
 
 	expect(saveTable.has('contador')).toBeTrue();
@@ -616,11 +620,11 @@ test.concurrent('Juego de Bomba', async () => {
 });
 
 test.concurrent('Guardado Inválido de Marco', async () => {
-	expect(executePS(testFiles['guardar marco vacío.tuber'])).rejects.toThrow();
+	expect(executePSFrom('guardar marco vacío.tuber')).rejects.toThrow();
 });
 
 test.concurrent('Formatos de Entrada (Primera Ejecución)', async () => {
-	const result = await executePS(testFiles['directivas de formatos de entrada.tuber']);
+	const result = await executePSFrom('directivas de formatos de entrada.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0]).toMatchObject(makeNumber(23));
@@ -635,7 +639,7 @@ test.concurrent('Formatos de Entrada (Primera Ejecución)', async () => {
 });
 
 test.concurrent('Formatos de Entrada (Ejecución Ordinaria)', async () => {
-	const result = await executePS(testFiles['directivas de formatos de entrada.tuber'], {
+	const result = await executePSFrom('directivas de formatos de entrada.tuber', {
 		args: ['2', 'WhAT', 'yay', 'Verdadero', '3', '0.7', '0.25', 'EN EFECTO', 'Magnífico'],
 	});
 	const { sendStack } = result;
@@ -652,7 +656,7 @@ test.concurrent('Formatos de Entrada (Ejecución Ordinaria)', async () => {
 });
 
 test.concurrent('Formatos de Entrada (Ejecución Ordinaria 2)', async () => {
-	const result = await executePS(testFiles['directivas de formatos de entrada.tuber'], {
+	const result = await executePSFrom('directivas de formatos de entrada.tuber', {
 		args: ['12.5', '', 'nay', 'Falso', '5', '60%', '30%', 'minus', 'INCREÍBLE'],
 	});
 	const { sendStack } = result;
@@ -669,7 +673,7 @@ test.concurrent('Formatos de Entrada (Ejecución Ordinaria 2)', async () => {
 });
 
 test.concurrent('Terraria', async () => {
-	const result = await executePS(testFiles['terraria.tuber']);
+	const result = await executePSFrom('terraria.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0]).toMatchObject(
@@ -678,7 +682,7 @@ test.concurrent('Terraria', async () => {
 });
 
 test.concurrent('Batalla Pokémon (no me gusta Pokémon)', async () => {
-	const result = await executePS(testFiles['pokemon.tuber']);
+	const result = await executePSFrom('pokemon.tuber');
 	const { sendStack, saveTable } = result;
 
 	expect(sendStack).toBeArrayOfSize(3);
@@ -708,7 +712,7 @@ test.concurrent('Batalla Pokémon (no me gusta Pokémon)', async () => {
 });
 
 test.concurrent('Predicados', async () => {
-	const result = await executePS(testFiles['funciones predicado.tuber']);
+	const result = await executePSFrom('funciones predicado.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[1]).toMatchObject(makeText('Simple: 1, 3, 4, 2, 8, 9, 10, 5, 6, 7'));
@@ -744,7 +748,7 @@ test.concurrent('Predicados', async () => {
 });
 
 test.concurrent('Formateo de Números', async () => {
-	const result = await executePS(testFiles['formatos de número.tuber']);
+	const result = await executePSFrom('formatos de número.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0]).toMatchObject(makeText('042.00 cuatrillones'));
@@ -755,7 +759,7 @@ test.concurrent('Formateo de Números', async () => {
 });
 
 test.concurrent('Redondeo de Números', async () => {
-	const result = await executePS(testFiles['redondeo.tuber']);
+	const result = await executePSFrom('redondeo.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0]).toMatchObject(makeNumber(42));
@@ -769,21 +773,21 @@ test.concurrent('Redondeo de Números', async () => {
 });
 
 test.concurrent('Paso de parámetros por valor I', async () => {
-	const result = await executePS(testFiles['parámetros por valor 1.tuber']);
+	const result = await executePSFrom('parámetros por valor 1.tuber');
 	const { sendStack } = result;
 
 	expectNumber(sendStack[0], { exactly: 15 });
 });
 
 test.concurrent('Paso de parámetros por valor II', async () => {
-	const result = await executePS(testFiles['parámetros por valor 2.tuber']);
+	const result = await executePSFrom('parámetros por valor 2.tuber');
 	const { sendStack } = result;
 
 	expectNumber(sendStack[0], { exactly: 9 });
 });
 
 test.concurrent('Paso de parámetros por referencia', async () => {
-	const result = await executePS(testFiles['parámetro de lista por referencia.tuber']);
+	const result = await executePSFrom('parámetro de lista por referencia.tuber');
 	const { sendStack } = result;
 
 	expectText(sendStack[0], { exactly: 'Mono, Orangután, Lémur' });
@@ -791,7 +795,7 @@ test.concurrent('Paso de parámetros por referencia', async () => {
 });
 
 test.concurrent('Mismo identificador en Funciones', async () => {
-	const result = await executePS(testFiles['mismo identificador en funciones.tuber']);
+	const result = await executePSFrom('mismo identificador en funciones.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0]).toMatchObject(makeText('chocolate'));
@@ -799,21 +803,21 @@ test.concurrent('Mismo identificador en Funciones', async () => {
 });
 
 test.concurrent('Recorrer nodos', async () => {
-	const result = await executePS(testFiles['nodos.tuber']);
+	const result = await executePSFrom('nodos.tuber');
 	const { sendStack } = result;
 
 	expectNumber(sendStack[0], { exactly: 7 });
 });
 
 test.concurrent('Guía - Funciones como Parámetros', async () => {
-	const result = await executePS(testFiles['funciones como parámetros.tuber']);
+	const result = await executePSFrom('funciones como parámetros.tuber');
 	const { sendStack } = result;
 
 	expectText(sendStack[0], { exactly: '12, 4, 8, 14, 20' });
 });
 
 test.concurrent('Asignación en mientras', async () => {
-	const result = await executePS(testFiles['asignación en mientras.tuber']);
+	const result = await executePSFrom('asignación en mientras.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(1);
@@ -821,7 +825,7 @@ test.concurrent('Asignación en mientras', async () => {
 });
 
 test.concurrent('Elegir de Lista', async () => {
-	const result = await executePS(testFiles['elegir de lista.tuber']);
+	const result = await executePSFrom('elegir de lista.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(2);
@@ -830,7 +834,7 @@ test.concurrent('Elegir de Lista', async () => {
 });
 
 test.concurrent('Operador luego (Primera Ejecución)', async () => {
-	const result = await executePS(testFiles['operador luego.tuber']);
+	const result = await executePSFrom('operador luego.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(1);
@@ -838,7 +842,7 @@ test.concurrent('Operador luego (Primera Ejecución)', async () => {
 });
 
 test.concurrent('Operador luego (Ejecución Ordinaria)', async () => {
-	const result = await executePS(testFiles['operador luego.tuber'], {
+	const result = await executePSFrom('operador luego.tuber', {
 		args: ['Una Entrada de Usuario cualquiera'],
 	});
 	const { sendStack } = result;
@@ -848,7 +852,7 @@ test.concurrent('Operador luego (Ejecución Ordinaria)', async () => {
 });
 
 test.concurrent('Cargar Condicional I', async () => {
-	const result = await executePS(testFiles['cargar condicional.tuber']);
+	const result = await executePSFrom('cargar condicional.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(1);
@@ -856,7 +860,7 @@ test.concurrent('Cargar Condicional I', async () => {
 });
 
 test.concurrent('Cargar Condicional II', async () => {
-	const result = await executePS(testFiles['cargar condicional.tuber'], {
+	const result = await executePSFrom('cargar condicional.tuber', {
 		savedData: {
 			a: makeNumber(24),
 		},
@@ -868,7 +872,7 @@ test.concurrent('Cargar Condicional II', async () => {
 });
 
 test.concurrent('Expresiones Condicionales', async () => {
-	const result = await executePS(testFiles['expresión ternaria.tuber']);
+	const result = await executePSFrom('expresión ternaria.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(2);
@@ -877,14 +881,14 @@ test.concurrent('Expresiones Condicionales', async () => {
 });
 
 test.concurrent('snake', async () => {
-	const result = await executePS(testFiles['snake.tuber']);
+	const result = await executePSFrom('snake.tuber');
 	const { sendStack } = result;
 
 	expectText(sendStack[0], { startWith: '**Puntos:** 0\n', match: /[⬛🟡🍒]/u });
 });
 
 test.concurrent('tipoDe()', async () => {
-	const result = await executePS(testFiles['tipoDe.tuber']);
+	const result = await executePSFrom('tipoDe.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(9);
@@ -900,7 +904,7 @@ test.concurrent('tipoDe()', async () => {
 });
 
 test.concurrent('Texto->acotar() Texto->normalizar()', async () => {
-	const result = await executePS(testFiles['normalización de texto.tuber']);
+	const result = await executePSFrom('normalización de texto.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(2);
@@ -913,7 +917,7 @@ test.concurrent('Texto->acotar() Texto->normalizar()', async () => {
 });
 
 test.concurrent('"este"', async () => {
-	const result = await executePS(testFiles['este.tuber']);
+	const result = await executePSFrom('este.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack.length).toBe(4);
@@ -924,7 +928,7 @@ test.concurrent('"este"', async () => {
 });
 
 test.concurrent('"esperar"', async () => {
-	const result = await executePS(testFiles['operador esperar.tuber']);
+	const result = await executePSFrom('operador esperar.tuber');
 	const { sendStack, returned } = result;
 
 	expect(sendStack[0]).toMatchObject(makeText('holaaaaa nwn'));
@@ -932,7 +936,7 @@ test.concurrent('"esperar"', async () => {
 });
 
 test.concurrent('Obtener gatos', async () => {
-	const result = await executePS(testFiles['obtener gatos.tuber']);
+	const result = await executePSFrom('obtener gatos.tuber');
 	const { sendStack, returned } = result;
 
 	expect(returned.kind).toBe(ValueKinds.REGISTRY);
@@ -958,7 +962,7 @@ test.concurrent('Obtener gatos', async () => {
 });
 
 test.concurrent('"esperar" dentro de estructuras de control', async () => {
-	const result = await executePS(testFiles['esperar dentro de estructuras de control.tuber']);
+	const result = await executePSFrom('esperar dentro de estructuras de control.tuber');
 	const { sendStack, returned } = result;
 
 	expect(sendStack[0]).toMatchObject(makeText('valores de l: 0, 1, 2, 3, 4'));
@@ -967,7 +971,7 @@ test.concurrent('"esperar" dentro de estructuras de control', async () => {
 });
 
 test.concurrent('Evitar operador "no es" al colocar "no" frente a "esNúmero" o similares', async () => {
-	const result = await executePS(testFiles['no es.tuber']);
+	const result = await executePSFrom('no es.tuber');
 	const { tokens, sendStack } = result;
 
 	expect(tokens[7].kind).toBe(TokenKinds.IF);
@@ -992,7 +996,7 @@ test.concurrent('Evitar operador "no es" al colocar "no" frente a "esNúmero" o 
 });
 
 test.concurrent('Manipulación básica de imágenes', async () => {
-	const result = await executePS(testFiles['manipulación de imágenes.tuber'], { log: true });
+	const result = await executePSFrom('manipulación de imágenes.tuber', { log: true });
 	const { sendStack } = result;
 
 	expect(sendStack[0].kind).toBe(ValueKinds.IMAGE);
@@ -1001,7 +1005,7 @@ test.concurrent('Manipulación básica de imágenes', async () => {
 });
 
 test.concurrent('Fecha y hora', async () => {
-	const result = await executePS(testFiles['fecha y hora.tuber']);
+	const result = await executePSFrom('fecha y hora.tuber');
 	const { sendStack } = result;
 
 	const now = new Date();

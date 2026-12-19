@@ -16,14 +16,14 @@ import type { RuntimeValue } from '../../src/interpreter/values';
 import { shortenText } from '../../src/util/utils';
 import TestEnvironmentProvider from '../testEnvironmentProvider';
 
-interface ExecutePSOptions {
+export interface ExecutePSOptions {
 	args?: string[];
 	log?: boolean;
 	skipInterpreter?: boolean;
 	savedData?: Record<string, RuntimeValue>;
 }
 
-interface ExecutePSResult extends EvaluationResult {
+export interface ExecutePSResult extends EvaluationResult {
 	lexer: Lexer;
 	parser: Parser;
 	interpreter: Interpreter;
