@@ -151,15 +151,20 @@ export abstract class InputReader {
 		let arg: string, delim: string;
 		for (let i = 0; i < args.length; i++) {
 			arg = args[i];
+			delim = getStartDelim(arg);
 
-			// biome-ignore lint/suspicious/noAssignInExpressions: shortcut
-			if ((arg.startsWith('"') && (delim = '"')) || (arg.startsWith("'") && (delim = "'"))) {
+			if (delim) {
 				while (!arg.endsWith(delim) && ++i < args.length) arg += ` ${args[i]}`;
-
 				arg = arg.slice(1, -1);
 			}
 
 			this.#args.push(arg);
+		}
+
+		function getStartDelim(arg: string): string {
+			if (arg.startsWith('"')) return '"';
+			if (arg.startsWith("'")) return "'";
+			return '';
 		}
 	}
 
