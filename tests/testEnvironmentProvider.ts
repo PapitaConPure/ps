@@ -3,6 +3,7 @@ import {
 	type EnvironmentProvider,
 	PSCanvas,
 	type PSChannel,
+	PSDateTime,
 	PSGuild,
 	type PSMember,
 	PSRole,
@@ -14,7 +15,29 @@ import type {
 	PSCanvasTextBaseline,
 	PSImageResolvable,
 } from '../src/interpreter/environment/constructs/psCanvas';
+import type { DateData, DateTimeProvider, TimeData } from '../src/interpreter/environment/variables/datetime';
 import { type ImageValue, makeImage } from '../src/interpreter/values';
+
+class TestDateTimeProvider implements DateTimeProvider {
+	getDate(timestampMs: number): DateData {
+		const date = new Date(timestampMs);
+		return {
+			year: date.getFullYear(),
+			month: date.getMonth() + 1,
+			day: date.getDate(),
+			weekDay: date.getDay() + 1,
+		};
+	}
+	getTime(timestampMs: number): TimeData {
+		const date = new Date(timestampMs);
+		return {
+			hour: date.getHours(),
+			minute: date.getMinutes(),
+			second: date.getSeconds(),
+			ms: date.getMilliseconds(),
+		};
+	}
+}
 
 class NapiCanvas extends PSCanvas {
 	#canvas: Canvas;
@@ -188,6 +211,13 @@ export default class TestEnvironmentProvider implements EnvironmentProvider {
 			guild: this.guild,
 			iconUrlHandler: () => 'https://i.imgur.com/P9eeVWC.png',
 		});
+	}
+
+	getNow() {
+		const timestampMs = Date.now();
+		const provider = new TestDateTimeProvider();
+
+		return new PSDateTime({ timestampMs, provider });
 	}
 
 	getGuild() {

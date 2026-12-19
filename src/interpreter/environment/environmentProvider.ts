@@ -1,5 +1,6 @@
 import type { PSCanvas } from './constructs/psCanvas';
 import type { PSChannel } from './constructs/psChannel';
+import type { PSDateTime } from './constructs/psDateTime';
 import type { PSGuild } from './constructs/psGuild';
 import type { PSMember } from './constructs/psMember';
 import type { PSRole } from './constructs/psRole';
@@ -11,6 +12,7 @@ export const ALLOWED_EXTENSIONS = ['webp', 'png', 'jpg', 'jpeg', 'gif'] as const
 /**@description Un adaptador de plataforma específica de funcionalidades de PuréScript.*/
 export abstract class EnvironmentProvider {
 	//NO volver una interfaz. Por lo que he visto, hay un problema en runtime al resolver el import de interfaces particularmente en "implements"
+	abstract getNow(): PSDateTime;
 	abstract getGuild(): PSGuild;
 	abstract getChannel(): PSChannel;
 	abstract getUser(): PSUser;

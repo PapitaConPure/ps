@@ -1,22 +1,26 @@
 import type { EmbedData } from '../../embedData';
 import {
+	type AnyNativeFunction,
 	makeBoolean,
 	makeList,
 	makeNada,
+	makeNativeFunction,
 	makeNumber,
 	makeRegistry,
 	makeText,
+	type NumberValue,
 	type RegistryValue,
 	type RuntimeValue,
+	type TextValue,
 } from '../values';
 import type { PSChannel } from './constructs/psChannel';
+import type { PSDateTime } from './constructs/psDateTime';
 import type { PSGuild } from './constructs/psGuild';
 import type { PSMember } from './constructs/psMember';
 import type { PSRole } from './constructs/psRole';
 
-export function makeDate(date: Date): RegistryValue {
-	//PENDIENTE: Implementar una forma de lidiar con husos horarios
-	const nombresMes = [
+export function makeDateTime(datetime: PSDateTime): RegistryValue {
+	const monthNames = [
 		'Enero',
 		'Febrero',
 		'Marzo',
@@ -31,26 +35,71 @@ export function makeDate(date: Date): RegistryValue {
 		'Diciembre',
 	];
 
-	const nombresDia = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+	const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+	const { timestampMs, date, time } = datetime;
+
+	const monthName = monthNames[date.month - 1];
+	const dayName = dayNames[date.weekDay - 1];
 
 	const values = {
-		año: makeNumber(date.getFullYear()),
-		mes: makeNumber(date.getMonth() + 1),
-		dia: makeNumber(date.getDate() + 1),
-		hora: makeNumber(date.getHours()),
-		minuto: makeNumber(date.getMinutes()),
-		segundo: makeNumber(date.getSeconds()),
-		milisegundo: makeNumber(date.getMilliseconds()),
-		marcaHoraria: makeNumber(date.getTime()), //Milisegundos desde el epoch
-		diaSemana: makeNumber(date.getDay() + 1),
-		nombreMes: makeText(nombresMes[date.getMonth()]),
-		nombreDia: makeText(nombresDia[date.getDay()]),
+		año: makeNumber(date.year),
+		mes: makeNumber(date.month),
+		dia: makeNumber(date.day),
+		hora: makeNumber(time.hour),
+		minuto: makeNumber(time.minute),
+		segundo: makeNumber(time.second),
+		milisegundo: makeNumber(time.ms),
+		marcaHoraria: makeNumber(Math.floor(timestampMs / 1000)),
+		diaSemana: makeNumber(date.weekDay),
+		nombreMes: makeText(monthName),
+		nombreDia: makeText(dayName),
 	};
 
 	const miembro = new Map<string, RuntimeValue>();
+	miembro.set('año', values.año);
+	miembro.set('anyo', values.año);
+	miembro.set('años', values.año);
+	miembro.set('anyos', values.año);
 	miembro.set('mes', values.mes);
+	miembro.set('meses', values.mes);
+	miembro.set('día', values.dia);
+	miembro.set('dia', values.dia);
+	miembro.set('días', values.dia);
+	miembro.set('dias', values.dia);
+	miembro.set('hora', values.hora);
+	miembro.set('horas', values.hora);
+	miembro.set('minuto', values.minuto);
+	miembro.set('minutos', values.minuto);
+	miembro.set('segundo', values.segundo);
+	miembro.set('segundos', values.segundo);
+	miembro.set('milisegundo', values.milisegundo);
+	miembro.set('milisegundos', values.milisegundo);
+	miembro.set('marcaHoraria', values.marcaHoraria);
+	miembro.set('marca', values.marcaHoraria);
+	miembro.set('díaSemana', values.diaSemana);
+	miembro.set('diaSemana', values.diaSemana);
+	miembro.set('nombreMes', values.nombreMes);
+	miembro.set('nombreDía', values.nombreDia);
+	miembro.set('nombreDia', values.nombreDia);
 
-	return makeRegistry(miembro);
+	const registryValue = makeRegistry(miembro);
+
+	miembro.set(
+		'aTexto',
+		makeNativeFunction(registryValue, ((self: RegistryValue) => {
+			const dayName = self.entries.get('nombreDía') as TextValue;
+			const days = self.entries.get('día') as NumberValue;
+			const monthName = self.entries.get('nombreMes') as TextValue;
+			const years = self.entries.get('año') as NumberValue;
+
+			return makeText(
+				`${dayName.value}, ${days.value} de ${monthName.value.toLowerCase()} de ${years.value}`,
+			);
+		}) as AnyNativeFunction),
+	);
+
+	return registryValue;
 }
 
 export function makeDiscordMember(member: PSMember): RegistryValue {
@@ -168,7 +217,7 @@ export async function makeDiscordGuild(guild: PSGuild): Promise<RegistryValue> {
 
 export function makeEmbedRegistry(embed: EmbedData): RegistryValue {
 	const properties = new Map<string, RuntimeValue>()
-		.set('color', makeText('#' + (embed.data.color || 0).toString(16).padStart(6, '0')))
+		.set('color', makeText(`#${(embed.data.color || 0).toString(16).padStart(6, '0')}`))
 		.set('título', makeText(embed.data.title || ''))
 		.set('descripción', makeText(embed.data.description || ''));
 

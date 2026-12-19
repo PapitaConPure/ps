@@ -7,6 +7,7 @@ export {
 	declareNatives,
 	EnvironmentProvider,
 	PSChannel,
+	PSDateTime,
 	PSGuild,
 	PSMember,
 	PSRole,

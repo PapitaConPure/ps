@@ -13,11 +13,17 @@ import {
 import { EnvironmentProvider } from './environmentProvider';
 import { NativeFunctions } from './functions';
 import { makeKindFromValue } from './nativeUtils';
-import { makeDiscordChannel, makeDiscordGuild, makeDiscordMember } from './registryPrefabs';
+import {
+	makeDateTime,
+	makeDiscordChannel,
+	makeDiscordGuild,
+	makeDiscordMember,
+} from './registryPrefabs';
 import { NativeColorsLookup } from './variables/colors';
 
 export { PSCanvas } from './constructs/psCanvas';
 export { PSChannel } from './constructs/psChannel';
+export { PSDateTime } from './constructs/psDateTime';
 export { PSGuild } from './constructs/psGuild';
 export { PSMember } from './constructs/psMember';
 export { PSRole } from './constructs/psRole';
@@ -43,9 +49,11 @@ export async function declareContext(
 	dataProvider: EnvironmentProvider,
 	savedData: Map<string, RuntimeValue> | null = null,
 ) {
+	const now = dataProvider.getNow();
 	const member = dataProvider.getMember();
 	const channel = dataProvider.getChannel();
 	const guild = dataProvider.getGuild();
+	now && scope.assignVariable('ahora', makeDateTime(now));
 	member && scope.assignVariable('usuario', await makeDiscordMember(member));
 	channel && scope.assignVariable('canal', makeDiscordChannel(channel));
 	guild && scope.assignVariable('servidor', await makeDiscordGuild(guild));
