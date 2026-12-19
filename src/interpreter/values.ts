@@ -128,12 +128,7 @@ export type AnyFunctionValue = FunctionValue | NativeFunctionValue;
 export type PrimitiveValue = NumberValue | TextValue | BooleanValue | NadaValue;
 
 export type ComplexValue =
-	| ListValue
-	| RegistryValue
-	| EmbedValue
-	| CanvasValue
-	| ImageValue
-	| AnyFunctionValue;
+	ListValue | RegistryValue | EmbedValue | CanvasValue | ImageValue | AnyFunctionValue;
 
 export type TangibleValue = PrimitiveValue | ComplexValue;
 

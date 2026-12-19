@@ -107,8 +107,7 @@ const numRedondear: NumberMethod<[], NumberValue> = (self, []) => {
 	const flooredAbsolute = Math.floor(absolute);
 	const fraction = absolute - flooredAbsolute;
 
-	if(fraction >= 0.5)
-		return makeNumber((flooredAbsolute + 1) * sign);
+	if (fraction >= 0.5) return makeNumber((flooredAbsolute + 1) * sign);
 
 	return makeNumber(flooredAbsolute * sign);
 };

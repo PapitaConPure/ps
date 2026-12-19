@@ -1,8 +1,5 @@
 export type ColorResolvable =
-	| number
-	| readonly [red: number, green: number, blue: number]
-	| 'Random'
-	| `#${string}`;
+	number | readonly [red: number, green: number, blue: number] | 'Random' | `#${string}`;
 
 export interface AuthorData {
 	name: string;

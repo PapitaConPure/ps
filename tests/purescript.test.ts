@@ -1003,7 +1003,7 @@ test.concurrent('Manipulación básica de imágenes', async () => {
 test.concurrent('Fecha y hora', async () => {
 	const result = await executePS(testFiles['fecha y hora.tuber']);
 	const { sendStack } = result;
-	
+
 	const now = new Date();
 	expectNumber(sendStack[0], { exactly: now.getFullYear() });
 	expectNumber(sendStack[1], { exactly: now.getMonth() + 1 });

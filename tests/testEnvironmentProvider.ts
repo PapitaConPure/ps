@@ -15,7 +15,11 @@ import type {
 	PSCanvasTextBaseline,
 	PSImageResolvable,
 } from '../src/interpreter/environment/constructs/psCanvas';
-import type { DateData, DateTimeProvider, TimeData } from '../src/interpreter/environment/variables/datetime';
+import type {
+	DateData,
+	DateTimeProvider,
+	TimeData,
+} from '../src/interpreter/environment/variables/datetime';
 import { type ImageValue, makeImage } from '../src/interpreter/values';
 
 class TestDateTimeProvider implements DateTimeProvider {
