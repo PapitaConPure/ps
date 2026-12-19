@@ -1,6 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import pc from 'picocolors';
+import type { Expression } from '../ast/expressions';
 import { EmbedData } from '../embedData';
 import { makeRGBMapper } from './terminal';
 import { shortenText } from './utils';
@@ -13,16 +12,15 @@ const exChalk = {
 	peach: makeRGBMapper(237, 130, 157),
 } as const satisfies Record<string, TextMap>;
 
-// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-function isInstance(obj: any): boolean {
-	return (
-		obj?.constructor?.name
-		&& !['Object', 'Array', 'Map', 'EmbedData'].includes(obj.constructor.name)
-	);
+type UnknownRecord = Record<string, unknown>;
+
+function isInstance(obj: unknown): boolean {
+	const name = obj?.constructor?.name;
+	if (!name) return false;
+	return !['Object', 'Array', 'Map', 'EmbedData'].includes(name);
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-function stringifyPlainPSAST(value: any): string {
+function stringifyPlainPSAST(value: unknown): string {
 	let valueStr: string;
 
 	switch (typeof value) {
@@ -63,8 +61,12 @@ function stringifyPlainPSAST(value: any): string {
 	return valueStr;
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-function stringifySimplePSAST(obj: any, indentSize = 2, indent = indentSize, maxDepth = 5): string {
+function stringifySimplePSAST(
+	obj: object,
+	indentSize = 2,
+	indent = indentSize,
+	maxDepth = 8,
+): string {
 	if (maxDepth <= 0) return pc.gray('(...)');
 
 	const isArray = Array.isArray(obj);
@@ -73,15 +75,15 @@ function stringifySimplePSAST(obj: any, indentSize = 2, indent = indentSize, max
 
 	if (!isArray) {
 		if (Object.hasOwn(obj, 'equals')) {
-			const { equals: _, ...rest } = obj;
+			const { equals: _, ...rest } = obj as UnknownRecord;
 			obj = rest;
 		}
 		if (Object.hasOwn(obj, 'compareTo')) {
-			const { compareTo: _, ...rest } = obj;
+			const { compareTo: _, ...rest } = obj as UnknownRecord;
 			obj = rest;
 		}
 		if (Object.hasOwn(obj, 'kind')) {
-			const { kind, ...rest } = obj;
+			const { kind, ...rest } = obj as UnknownRecord;
 			obj = rest;
 			name = pc.cyan(`${kind} `);
 		}
@@ -100,7 +102,7 @@ function stringifySimplePSAST(obj: any, indentSize = 2, indent = indentSize, max
 		else result += pc.gray(', ');
 
 		if (Object.hasOwn(obj, key)) {
-			const value = obj[key];
+			const value = (obj as UnknownRecord)[key];
 			result += `${prefixer(key)}${stringifyPSAST(value, indentSize, indent, maxDepth - 1)}`;
 		}
 	}
@@ -111,11 +113,10 @@ function stringifySimplePSAST(obj: any, indentSize = 2, indent = indentSize, max
 }
 
 function stringifyPSASTMap(
-	// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-	map: Map<any, any>,
+	map: Map<unknown, unknown>,
 	indentSize = 2,
 	indent = indentSize,
-	maxDepth = 5,
+	maxDepth = 8,
 ): string {
 	if (maxDepth <= 0) return pc.gray('(...)');
 
@@ -145,11 +146,10 @@ function stringifyPSASTMap(
 }
 
 export function stringifyPSAST(
-	// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-	obj: object | any[],
+	obj: unknown,
 	indentSize = 2,
 	indent = indentSize,
-	maxDepth = 5,
+	maxDepth = 8,
 ): string {
 	if (maxDepth <= 0) return pc.gray('(...)');
 
@@ -163,6 +163,7 @@ export function stringifyPSAST(
 
 	if (isInstance(obj)) return exChalk.orange(obj.toString());
 
+	let asObj: object = obj;
 	const isArray = Array.isArray(obj);
 	const delims = isArray ? '[]' : '{}';
 	let hasKind = false;
@@ -171,51 +172,38 @@ export function stringifyPSAST(
 	let threshold = 2;
 
 	if (!isArray) {
-		hasKind = Object.hasOwn(obj, 'kind');
-		if (Object.hasOwn(obj, 'equals')) {
-			// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-			const { equals: _, ...rest } = obj as { equals: any };
-			obj = rest;
+		hasKind = Object.hasOwn(asObj, 'kind');
+		if (Object.hasOwn(asObj, 'equals')) {
+			const { equals: _, ...rest } = asObj as UnknownRecord;
+			asObj = rest;
 		}
-		if (Object.hasOwn(obj, 'compareTo')) {
-			// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-			const { compareTo: _, ...rest } = obj as { compareTo: any };
-			obj = rest;
+		if (Object.hasOwn(asObj, 'compareTo')) {
+			const { compareTo: _, ...rest } = asObj as UnknownRecord;
+			asObj = rest;
 		}
 		if (hasKind) {
 			threshold = 3;
-			if (Object.hasOwn(obj, 'line')) hasPositionalData = true;
+			if (Object.hasOwn(asObj, 'line')) hasPositionalData = true;
 		}
-		// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-	} else if ((obj as any[]).length === 0) return pc.gray(delims);
+	} else if ((asObj as unknown[]).length === 0) return pc.gray(delims);
 
-	const values = Object.values(obj);
+	const values = Object.values(asObj);
 	if (
 		values.length <= threshold
 		&& values.every((v) => typeof v !== 'object' || v == null || isInstance(v))
 	) {
-		const simple = stringifySimplePSAST(obj);
+		const simple = stringifySimplePSAST(asObj);
 		if (simple.length < 192) return simple;
 	}
 
 	if (!isArray && hasKind) {
 		if (hasPositionalData) {
-			const {
-				kind,
-				line,
-				column: _,
-				start,
-				end,
-				id,
-				...rest
-				// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-			} = obj as { kind: any; line: any; column: any; start: any; end: any; id: any };
-			obj = rest;
+			const { kind, line, column: _, start, end, id, ...rest } = asObj as Expression;
+			asObj = rest;
 			name = `${pc.cyan(kind)} ${exChalk.peach(`(${exChalk.mint(line)}, ${exChalk.mint(`${start}~${end}`)})`)} ${pc.gray(`#${id}`)} `;
 		} else {
-			// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-			const { kind, ...rest } = obj as { kind: any };
-			obj = rest;
+			const { kind, ...rest } = asObj as UnknownRecord;
+			asObj = rest;
 			name = pc.cyan(`${kind} `);
 		}
 	}
@@ -227,11 +215,10 @@ export function stringifyPSAST(
 
 	const prefixer = isArray ? () => `${spaces}` : (key: string) => `${spaces}${key}: `;
 
-	for (const key in obj) {
-		if (Object.hasOwn(obj, key)) {
-			if (!(key in obj)) continue;
-			// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-			const value = (obj as any)[key];
+	for (const key in asObj) {
+		if (Object.hasOwn(asObj, key)) {
+			if (!(key in asObj)) continue;
+			const value = (asObj as UnknownRecord)[key];
 			result += `${prefixer(key)}${stringifyPSAST(value, indentSize, indent + indentSize, maxDepth - 1)}\n`;
 		}
 	}
@@ -242,8 +229,7 @@ export function stringifyPSAST(
 	return result;
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: Can literally be any type
-export function logPSAST(ast: any, indentSize = 2, indentSteps = 0): void {
+export function logPSAST(ast: unknown, indentSize = 2, indentSteps = 0): void {
 	const indent = indentSize + indentSize * indentSteps;
 	console.log(stringifyPSAST(ast, indentSize, indent));
 }
