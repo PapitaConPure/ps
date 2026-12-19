@@ -1,9 +1,8 @@
 /** biome-ignore-all lint/correctness/noEmptyPattern: Explicitly stating that all these functions take an array of args. */
 
 import axios, { AxiosError } from 'axios';
-import { sleep } from 'bun';
 import { hsl2hex, hsv2hex, rgb2hex } from '../../../util/colorUtils';
-import { rand, randRange } from '../../../util/utils';
+import { rand, randRange, sleep } from '../../../util/utils';
 import {
 	type BooleanValue,
 	makeBoolean,

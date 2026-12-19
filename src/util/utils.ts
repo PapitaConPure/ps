@@ -195,3 +195,10 @@ export function stringHexToNumber(str: string): number {
 
 	return parseInt(str, 16);
 }
+
+export function sleep(ms: number) {
+	if (!Number.isFinite(ms))
+		throw 'Se esperaba un número de milisegundos válido durante el cuál esperar';
+
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
