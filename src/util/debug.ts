@@ -1,15 +1,15 @@
 import pc from 'picocolors';
 import type { Expression } from '../ast/expressions';
 import { EmbedData } from '../embedData';
-import { makeRGBMapper } from './terminal';
+import { makeRGBMapper as rgb } from './terminal';
 import { shortenText } from './utils';
 
 type TextMap = (unknown: string) => string;
-const exChalk = {
-	orange: makeRGBMapper(237, 171, 130),
-	ice: makeRGBMapper(27, 247, 236),
-	mint: makeRGBMapper(13, 222, 191),
-	peach: makeRGBMapper(237, 130, 157),
+const col = {
+	orange: rgb(237, 171, 130),
+	ice: rgb(27, 247, 236),
+	mint: rgb(13, 222, 191),
+	peach: rgb(237, 130, 157),
 } as const satisfies Record<string, TextMap>;
 
 type UnknownRecord = Record<string, unknown>;
@@ -31,7 +31,7 @@ function stringifyPlainPSAST(value: unknown): string {
 			valueStr = pc.greenBright(`'${value}'`);
 			break;
 		case 'boolean':
-			valueStr = exChalk.orange(`${value}`);
+			valueStr = col.orange(`${value}`);
 			break;
 		case 'bigint':
 			valueStr = pc.yellowBright(`${value}n`);
@@ -45,8 +45,8 @@ function stringifyPlainPSAST(value: unknown): string {
 				.slice(9 + value.name.length)
 				.replace(/(\r?\n)+/g, '')
 				.replace(/[\t ]+/g, ' ');
-			valueStr = exChalk.peach(
-				`fn ${value.name != null ? exChalk.ice(value.name) : exChalk.mint(pc.italic('<anon>'))}${pc.gray(shortenText(fnString, 48))}`,
+			valueStr = col.peach(
+				`fn ${value.name != null ? col.ice(value.name) : col.mint(pc.italic('<anon>'))}${pc.gray(shortenText(fnString, 48))}`,
 			);
 			break;
 		}
@@ -122,7 +122,7 @@ function stringifyPSASTMap(
 
 	let spaces = ' '.repeat(indent);
 
-	let result = exChalk.orange(`Map (${exChalk.ice(map.size)})`);
+	let result = col.orange(`Map (${col.ice(map.size)})`);
 
 	if (map.size === 0) return result;
 
@@ -136,7 +136,7 @@ function stringifyPSASTMap(
 			indent + indentSize,
 			maxDepth - 1,
 		);
-		result += `${spaces}${pc.gray(`(${stringifiedKey})`)} ${exChalk.ice('→')} ${stringifiedValue}\n`;
+		result += `${spaces}${pc.gray(`(${stringifiedKey})`)} ${col.ice('→')} ${stringifiedValue}\n`;
 	}
 
 	spaces = ' '.repeat(indent - indentSize);
@@ -161,7 +161,9 @@ export function stringifyPSAST(
 
 	if (obj instanceof EmbedData) return stringifyPSAST(obj.data, indentSize, indent);
 
-	if (isInstance(obj)) return exChalk.orange(obj.toString());
+	if (obj instanceof Buffer) return col.orange(`Buffer(${pc.greenBright(obj.BYTES_PER_ELEMENT)})`);
+
+	if (isInstance(obj)) return col.orange(obj.toString());
 
 	let asObj: object = obj;
 	const isArray = Array.isArray(obj);
@@ -200,7 +202,7 @@ export function stringifyPSAST(
 		if (hasPositionalData) {
 			const { kind, line, column: _, start, end, id, ...rest } = asObj as Expression;
 			asObj = rest;
-			name = `${pc.cyan(kind)} ${exChalk.peach(`(${exChalk.mint(line)}, ${exChalk.mint(`${start}~${end}`)})`)} ${pc.gray(`#${id}`)} `;
+			name = `${pc.cyan(kind)} ${col.peach(`(${col.mint(line)}, ${col.mint(`${start}~${end}`)})`)} ${pc.gray(`#${id}`)} `;
 		} else {
 			const { kind, ...rest } = asObj as UnknownRecord;
 			asObj = rest;
