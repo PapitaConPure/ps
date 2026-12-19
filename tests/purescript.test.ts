@@ -999,3 +999,18 @@ test.concurrent('Manipulación básica de imágenes', async () => {
 	const inferredImage = sendStack[0] as ImageValue;
 	expect(inferredImage.buffer).toBeInstanceOf(Buffer);
 });
+
+test.concurrent('Fecha y hora', async () => {
+	const result = await executePS(testFiles['fecha y hora.tuber']);
+	const { sendStack } = result;
+	
+	const now = new Date();
+	expectNumber(sendStack[0], { exactly: now.getFullYear() });
+	expectNumber(sendStack[1], { exactly: now.getMonth() + 1 });
+	expectNumber(sendStack[2], { exactly: now.getDate() });
+	expectNumber(sendStack[3], { exactly: now.getHours() });
+	expectNumber(sendStack[4], { exactly: now.getMinutes() });
+	expectNumber(sendStack[5], { exactly: now.getSeconds() });
+	expectNumber(sendStack[6], { min: now.getMilliseconds() - 15, max: now.getMilliseconds() });
+	expectText(sendStack[7], { endWith: `de ${now.getFullYear()}` });
+});

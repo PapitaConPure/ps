@@ -1,0 +1,9 @@
+enviar ahora->años
+enviar ahora->meses
+enviar ahora->días
+enviar ahora->horas
+enviar ahora->minutos
+enviar ahora->segundos
+enviar ahora->milisegundos
+enviar ahora->aTexto()
+devolver ahora
