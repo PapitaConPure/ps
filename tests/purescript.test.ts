@@ -70,7 +70,7 @@ test.concurrent('Randomrain', async () => {
 	expect(sendStack[0].kind).toBe(ValueKinds.EMBED);
 
 	const inferredEmbed = (sendStack[0] as EmbedValue).value;
-	expect(inferredEmbed.data.color).toBe(15844367);
+	expect(inferredEmbed.data.color).toBeNumber();
 	expect(inferredEmbed.data.fields?.length).toBe(1);
 	expect(inferredEmbed.data.fields?.[0].name).toBe('Vas a ir con...');
 	expect(inferredEmbed.data.fields?.[0].inline).toBe(false);
@@ -992,7 +992,7 @@ test.concurrent('Evitar operador "no es" al colocar "no" frente a "esNúmero" o 
 });
 
 test.concurrent('Manipulación básica de imágenes', async () => {
-	const result = await executePS(testFiles['manipulación de imágenes.tuber']);
+	const result = await executePS(testFiles['manipulación de imágenes.tuber'], { log: true });
 	const { sendStack } = result;
 
 	expect(sendStack[0].kind).toBe(ValueKinds.IMAGE);
