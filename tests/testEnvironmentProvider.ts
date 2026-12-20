@@ -2,7 +2,7 @@ import { Canvas, loadImage, type SKRSContext2D } from '@napi-rs/canvas';
 import {
 	type EnvironmentProvider,
 	PSCanvas,
-	type PSChannel,
+	PSChannel,
 	PSDateTime,
 	PSGuild,
 	type PSMember,
@@ -303,6 +303,24 @@ export default class TestEnvironmentProvider implements EnvironmentProvider {
 		}
 
 		return bestMatch;
+	}
+
+	async giveRole(roleId: string, memberId: string): Promise<boolean> {
+		console.log(`Role ID: ${roleId} given to member ID: ${memberId}`);
+		return true;
+	}
+
+	async createChannel(channelName: string): Promise<PSChannel> {
+		const guild = this.getGuild();
+
+		console.log(`Channel #${channelName} created on guild: ${guild.name} (${guild.id})`);
+
+		return new PSChannel({
+			name: channelName,
+			id: '54321234565432',
+			guild: guild,
+			nsfw: false,
+		});
 	}
 
 	createCanvas(width: number, height: number): PSCanvas {

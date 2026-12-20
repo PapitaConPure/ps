@@ -20,5 +20,7 @@ export abstract class EnvironmentProvider {
 	abstract fetchChannel(query: string): PSChannel | null;
 	abstract fetchRole(query: string): PSRole | null;
 	abstract fetchMember(query: string): PSMember | null;
+	abstract giveRole(roleId: string, memberId: string): Promise<boolean>;
+	abstract createChannel(channelName: string): Promise<PSChannel>;
 	abstract createCanvas(width: number, height: number): PSCanvas;
 }
