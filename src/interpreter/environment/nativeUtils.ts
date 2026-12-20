@@ -305,6 +305,59 @@ export function getParamOrNada<TKind extends ValueKind>(
 	return [true, coerced];
 }
 
+export function expectRegistryWithKeys<TKey extends string>(
+	name: string,
+	value: RuntimeValue,
+	keys: Iterable<TKey>,
+	scope: Scope,
+): Record<TKey, unknown> {
+	const record: Record<TKey, unknown> = {} as Record<TKey, unknown>;
+	const registryResult = expectParam(name, value, ValueKinds.REGISTRY, scope);
+
+	for (const key of keys) {
+		const value = registryResult.entries.get(key);
+
+		if (value == null)
+			throw scope.interpreter.TuberInterpreterError(
+				`Se esperaba un *Registro* con las claves: **${[...keys].map((k) => `\`${k}\``).join(', ')}** para el parámetro requerido \`${name}\` en Función nativa.`,
+			);
+
+		record[key] = runtimeValueToJSON(value);
+	}
+
+	return record;
+}
+
+export function runtimeValueToJSON(value: RuntimeValue) {
+	switch (value.kind) {
+		case ValueKinds.LIST:
+			return value.elements;
+		case ValueKinds.REGISTRY:
+			return registryToJSON(value);
+		case ValueKinds.NATIVE_FN:
+			return value.call;
+		case ValueKinds.FUNCTION:
+			return (it: Interpreter, scope: Scope, mustBeDeclared?: boolean) =>
+				value.lambda
+					? it.evaluate(value.expression, scope, mustBeDeclared)
+					: it.evaluateStatement(value.body, scope);
+		case ValueKinds.CANVAS:
+			return value.canvas;
+		case ValueKinds.IMAGE:
+			return value.buffer;
+		case ValueKinds.PROMISE:
+			return value.promised;
+		default:
+			return value.value;
+	}
+}
+
+function registryToJSON(registry: RegistryValue) {
+	const record = {} as Record<string, unknown>;
+	for (const [key, value] of registry.entries) record[key] = runtimeValueToJSON(value);
+	return record;
+}
+
 export function calculatePositionOffset(value: number, length: number) {
 	value = Math.floor(value);
 
