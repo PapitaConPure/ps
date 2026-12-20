@@ -996,7 +996,7 @@ test.concurrent('Evitar operador "no es" al colocar "no" frente a "esNúmero" o 
 });
 
 test.concurrent('Manipulación básica de imágenes', async () => {
-	const result = await executePSFrom('manipulación de imágenes.tuber', { log: true });
+	const result = await executePSFrom('manipulación de imágenes.tuber');
 	const { sendStack } = result;
 
 	expect(sendStack[0].kind).toBe(ValueKinds.IMAGE);
@@ -1017,4 +1017,11 @@ test.concurrent('Fecha y hora', async () => {
 	expectNumber(sendStack[5], { exactly: now.getSeconds() });
 	expectNumber(sendStack[6], { min: now.getMilliseconds() - 15, max: now.getMilliseconds() });
 	expectText(sendStack[7], { endWith: `de ${now.getFullYear()}` });
+});
+
+test.concurrent('Administración de usuarios, roles y canales', async () => {
+	const result = await executePSFrom('administracion usuarios roles canales.tuber', { log: true });
+	const { returned } = result;
+
+	expectNada(returned);
 });

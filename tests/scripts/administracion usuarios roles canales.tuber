@@ -1,0 +1,15 @@
+LEER Texto miembro con "Usuario de Prueba"
+LEER Texto rol con "Rol de Prueba 1"
+
+CARGAR miembro con buscarMiembro(miembro)
+PARAR con "Miembro inválido" si miembro es Nada
+
+CARGAR rol con buscarRol(rol)
+PARAR con "Rol inválido" si rol es Nada
+
+USAR esperar darRol(rol, miembro)
+
+ENVIAR "El canal actual es: " + canal->nombre
+ENVIAR "Sus propiedades son: " + canal
+
+CARGAR nuevoCanal con esperar crearCanal(servidor->id, "canal de prueba")
